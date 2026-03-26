@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INKforge — Write Your World</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Lato:wght@300;400;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Oswald:wght@300;400;600;700&family=Dancing+Script:wght@400;600;700&family=Raleway:wght@300;400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+[data-theme="dark"] {
+  --bg:#0d0500; --bg2:#1a0a00; --bg3:#221005;
+  --surface:rgba(26,10,0,0.85); --surface2:rgba(34,16,5,0.92);
+  --border:rgba(194,98,42,0.25); --border2:rgba(194,98,42,0.5);
+  --text:#fdf6ee; --text2:#f5ede0; --muted:#888070;
+  --navbar-bg:rgba(13,5,0,0.92); --card-bg:rgba(26,10,0,0.82);
+  --input-bg:rgba(26,10,0,0.78); --toc-bg:rgba(20,8,0,0.96);
+  --overlay:rgba(0,0,0,0.72);
+}
+[data-theme="light"] {
+  --bg:#fff8f0; --bg2:#fff1e3; --bg3:#ffe8d0;
+  --surface:rgba(255,248,240,0.96); --surface2:rgba(255,235,210,0.97);
+  --border:rgba(194,98,42,0.28); --border2:rgba(194,98,42,0.55);
+  --text:#1a0a00; --text2:#2e1400; --muted:#8a6a50;
+  --navbar-bg:rgba(255,245,230,0.97); --card-bg:rgba(255,248,240,0.92);
+  --input-bg:rgba(255,248,240,0.97); --toc-bg:rgba(255,240,220,0.99);
+  --overlay:rgba(0,0,0,0.48);
+}
+:root {
+  --amber:#c2622a; --amber-light:#e07840; --amber-glow:#f09050; --burnt:#7a3010;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Lato',sans-serif;min-height:100vh;overflow-x:hidden;transition:background .4s,color .4s;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 20% 30%,rgba(194,98,42,.07) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 80% 70%,rgba(122,48,16,.08) 0%,transparent 60%),repeating-linear-gradient(0deg,transparent,transparent 60px,rgba(194,98,42,.02) 60px,rgba(194,98,42,.02) 61px);pointer-events:none;z-index:0;animation:bgPulse 8s ease-in-out infinite alternate;}
+[data-theme="light"] body::before{opacity:.35;}
+@keyframes bgPulse{from{opacity:.7}to{opacity:1}}
+
+/* NAVBAR */
+#navbar{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:64px;background:var(--navbar-bg);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);box-shadow:0 2px 28px rgba(0,0,0,.28);transition:background .4s;}
+.nav-logo{font-family:'Playfair Display',serif;font-size:1.65rem;font-weight:900;color:var(--amber-glow);letter-spacing:-1px;cursor:pointer;text-shadow:0 0 22px rgba(240,144,80,.4);transition:text-shadow .3s;}
+.nav-logo span{color:var(--text);}
+.nav-logo:hover{text-shadow:0 0 36px rgba(240,144,80,.8);}
+.nav-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.nav-btn{padding:7px 16px;border-radius:6px;font-family:'Lato',sans-serif;font-size:.82rem;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:all .25s;border:none;}
+.nav-btn.ghost{background:transparent;border:1.5px solid var(--border2);color:var(--amber-light);}
+.nav-btn.ghost:hover{border-color:var(--amber-glow);color:var(--amber-glow);}
+.nav-btn.primary{background:linear-gradient(135deg,var(--amber),var(--amber-light));color:#fff;box-shadow:0 4px 14px rgba(194,98,42,.4);}
+.nav-btn.primary:hover{background:linear-gradient(135deg,var(--amber-light),var(--amber-glow));transform:translateY(-1px);box-shadow:0 6px 20px rgba(194,98,42,.55);}
+.theme-toggle{width:42px;height:24px;background:rgba(194,98,42,.2);border:1.5px solid var(--border2);border-radius:99px;cursor:pointer;position:relative;transition:background .3s;flex-shrink:0;}
+.theme-toggle::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;background:var(--amber-glow);border-radius:50%;transition:transform .3s,background .3s;box-shadow:0 1px 4px rgba(0,0,0,.3);}
+[data-theme="light"] .theme-toggle::after{transform:translateX(18px);background:#c2622a;}
+.theme-icon{font-size:.72rem;position:absolute;top:3px;right:5px;pointer-events:none;}
+[data-theme="light"] .theme-icon{right:auto;left:5px;}
+
+/* VIEWS */
+.view{display:none;position:relative;z-index:1;}
+.view.active{display:block;}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:100px 24px 60px;flex-direction:column;}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(194,98,42,.12);border:1px solid rgba(194,98,42,.3);border-radius:99px;padding:6px 18px;font-size:.77rem;color:var(--amber-light);letter-spacing:2px;text-transform:uppercase;margin-bottom:28px;animation:fadeUp .8s ease both;}
+.hero-tag::before{content:'✦';font-size:.62rem;}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(3rem,9vw,7rem);font-weight:900;line-height:1;color:var(--text);animation:fadeUp .9s .1s ease both;margin-bottom:12px;}
+.hero-title em{font-style:italic;color:var(--amber-glow);text-shadow:0 0 40px rgba(240,144,80,.5);}
+.hero-sub{font-family:'Merriweather',serif;font-size:1.05rem;color:var(--muted);max-width:520px;line-height:1.8;animation:fadeUp .9s .2s ease both;margin-bottom:44px;}
+.hero-ctas{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;animation:fadeUp .9s .3s ease both;}
+.cta-big{padding:15px 38px;border-radius:8px;font-family:'Oswald',sans-serif;font-size:1rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;border:none;transition:all .3s;}
+.cta-big.amber{background:linear-gradient(135deg,var(--amber),var(--amber-light));color:#fff;box-shadow:0 6px 26px rgba(194,98,42,.5);}
+.cta-big.amber:hover{transform:translateY(-3px);box-shadow:0 10px 36px rgba(194,98,42,.65);}
+.cta-big.outline{background:transparent;border:2px solid var(--border2);color:var(--text);}
+.cta-big.outline:hover{border-color:var(--amber-glow);background:rgba(194,98,42,.08);}
+.stats-bar{display:flex;gap:44px;justify-content:center;flex-wrap:wrap;margin-top:60px;padding:26px 38px;background:rgba(194,98,42,.06);border:1px solid rgba(194,98,42,.14);border-radius:16px;animation:fadeUp .9s .4s ease both;}
+.stat{text-align:center;}
+.stat-num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--amber-glow);}
+.stat-label{font-size:.72rem;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:4px;}
+
+/* ARTICLES VIEW */
+#articles-view{padding:84px 24px 60px;max-width:1300px;margin:0 auto;}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:12px;}
+.section-title{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:700;color:var(--text);}
+.section-title span{color:var(--amber-glow);}
+.count-badge{background:rgba(194,98,42,.18);border:1px solid var(--border2);color:var(--amber-glow);font-size:.73rem;padding:3px 10px;border-radius:99px;font-weight:700;}
+.filter-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;}
+.filter-bar select{background:var(--input-bg);border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:7px;font-size:.82rem;cursor:pointer;font-family:'Lato',sans-serif;outline:none;}
+.search-bar{display:flex;align-items:center;gap:10px;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;padding:8px 14px;margin-bottom:14px;}
+.search-bar input{background:transparent;border:none;outline:none;color:var(--text);font-family:'Lato',sans-serif;font-size:.93rem;flex:1;min-width:0;}
+.search-bar input::placeholder{color:rgba(150,120,90,.38);}
+.pill-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:22px;}
+.pill{padding:5px 15px;border-radius:99px;font-size:.72rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border:none;transition:all .2s;background:var(--surface);border:1px solid var(--border);color:var(--muted);}
+.pill:hover,.pill.active{background:rgba(194,98,42,.2);border-color:var(--amber);color:var(--amber-glow);}
+.view-toggle-row{display:flex;gap:6px;}
+.view-mode-btn{background:transparent;border:1px solid var(--border);color:var(--muted);width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:.88rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.view-mode-btn.active,.view-mode-btn:hover{background:rgba(194,98,42,.18);border-color:var(--border2);color:var(--amber-glow);}
+
+/* CARDS */
+.articles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:22px;}
+.articles-grid.list-view{grid-template-columns:1fr;}
+.articles-grid.list-view .article-card{display:flex;}
+.articles-grid.list-view .card-thumb,.articles-grid.list-view .card-thumb-placeholder{width:170px;height:auto;min-height:120px;flex-shrink:0;}
+.article-card{background:var(--card-bg);border:1px solid var(--border);border-radius:13px;overflow:hidden;cursor:pointer;transition:all .33s cubic-bezier(.22,1,.36,1);animation:cardIn .5s ease both;position:relative;}
+.article-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(194,98,42,.04),transparent);opacity:0;transition:opacity .33s;pointer-events:none;}
+.article-card:hover{transform:translateY(-5px) scale(1.01);border-color:var(--border2);box-shadow:0 14px 44px rgba(0,0,0,.32),0 0 0 1px rgba(194,98,42,.14);}
+.article-card:hover::before{opacity:1;}
+.card-thumb{width:100%;height:175px;object-fit:cover;display:block;}
+.card-thumb-placeholder{width:100%;height:175px;background:linear-gradient(135deg,rgba(194,98,42,.1),rgba(122,48,16,.07));display:flex;align-items:center;justify-content:center;font-size:2.2rem;color:rgba(194,98,42,.3);}
+.card-body{padding:16px;flex:1;}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:7px;}
+.card-category{font-size:.68rem;color:var(--amber);letter-spacing:2px;text-transform:uppercase;font-weight:700;}
+.fav-btn{background:transparent;border:none;cursor:pointer;font-size:.95rem;color:var(--muted);transition:all .2s;padding:2px;line-height:1;flex-shrink:0;}
+.fav-btn.active{color:#f04040;}
+.fav-btn:hover{transform:scale(1.25);}
+.card-title{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--text);line-height:1.4;margin-bottom:7px;}
+.card-excerpt{font-size:.83rem;color:var(--muted);line-height:1.65;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:10px;}
+.card-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:9px;}
+.tag-chip{font-size:.66rem;padding:2px 8px;border-radius:99px;background:rgba(194,98,42,.12);border:1px solid rgba(194,98,42,.2);color:var(--amber-light);font-weight:700;letter-spacing:.5px;}
+.card-footer{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:11px;font-size:.73rem;color:var(--muted);}
+.card-meta-left{display:flex;flex-direction:column;gap:3px;}
+.read-time{color:var(--amber-light);font-weight:700;}
+.card-actions{display:flex;gap:5px;}
+.icon-btn{background:transparent;border:1px solid var(--border);color:var(--amber-light);width:27px;height:27px;border-radius:6px;cursor:pointer;font-size:.73rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.icon-btn:hover{background:rgba(194,98,42,.15);border-color:var(--border2);}
+.icon-btn.del:hover{background:rgba(180,40,40,.2);border-color:#c04040;color:#e06060;}
+.empty-state{text-align:center;padding:75px 20px;grid-column:1/-1;}
+.empty-icon{font-size:3.5rem;margin-bottom:18px;opacity:.38;}
+.empty-title{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--text);margin-bottom:10px;}
+.empty-sub{color:var(--muted);font-size:.88rem;margin-bottom:26px;}
+
+/* EDITOR */
+#editor-view{padding:70px 0 80px;}
+.editor-wrap{max-width:900px;margin:0 auto;padding:0 22px;}
+.editor-header{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.back-btn{background:rgba(194,98,42,.1);border:1px solid var(--border);color:var(--amber-light);padding:7px 14px;border-radius:7px;cursor:pointer;font-size:.82rem;font-family:'Lato',sans-serif;transition:all .2s;display:flex;align-items:center;gap:5px;}
+.back-btn:hover{background:rgba(194,98,42,.2);}
+.editor-title-text{font-family:'Playfair Display',serif;font-size:1.45rem;color:var(--text);}
+.editor-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;}
+.meta-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+@media(max-width:600px){.meta-row{grid-template-columns:1fr;}}
+.field-group{margin-bottom:12px;}
+.field-label{font-size:.7rem;color:var(--amber-light);letter-spacing:1.5px;text-transform:uppercase;font-weight:700;margin-bottom:6px;display:block;}
+.field-input{width:100%;background:var(--input-bg);border:1px solid var(--border);color:var(--text);padding:10px 13px;border-radius:8px;font-family:'Lato',sans-serif;font-size:.94rem;outline:none;transition:border .2s,box-shadow .2s;}
+.field-input:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(194,98,42,.1);}
+.field-input.title-input{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:700;}
+
+/* Cover upload */
+.cover-upload-zone{width:100%;border:2px dashed var(--border);border-radius:10px;overflow:hidden;margin-bottom:12px;position:relative;background:var(--input-bg);transition:border-color .2s;cursor:pointer;}
+.cover-upload-zone:hover{border-color:var(--amber);}
+.cover-upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;z-index:1;}
+.cover-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:26px;color:var(--muted);}
+.cover-placeholder .cover-icon{font-size:1.8rem;}
+.cover-placeholder span{font-size:.83rem;}
+#cover-preview{width:100%;max-height:230px;object-fit:cover;display:none;border-radius:8px;}
+.cover-remove-btn{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;border:none;width:27px;height:27px;border-radius:50%;cursor:pointer;font-size:.78rem;display:none;align-items:center;justify-content:center;z-index:3;}
+
+/* Tags */
+.tags-input-wrap{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;padding:7px 11px;cursor:text;min-height:40px;transition:border .2s;}
+.tags-input-wrap:focus-within{border-color:var(--amber);box-shadow:0 0 0 3px rgba(194,98,42,.1);}
+.tag-item{display:flex;align-items:center;gap:4px;background:rgba(194,98,42,.18);border:1px solid rgba(194,98,42,.3);color:var(--amber-glow);font-size:.76rem;padding:3px 8px;border-radius:99px;font-weight:700;}
+.tag-item button{background:none;border:none;color:inherit;cursor:pointer;line-height:1;font-size:.72rem;padding:0 0 0 2px;}
+#tag-input{background:transparent;border:none;outline:none;color:var(--text);font-family:'Lato',sans-serif;font-size:.88rem;min-width:110px;flex:1;}
+#tag-input::placeholder{color:rgba(150,120,90,.38);}
+
+/* Gallery */
+.gallery-section{margin-bottom:12px;}
+.gallery-label{font-size:.7rem;color:var(--amber-light);letter-spacing:1.5px;text-transform:uppercase;font-weight:700;margin-bottom:7px;display:block;}
+.gallery-strip{display:flex;gap:7px;flex-wrap:wrap;}
+.gallery-add-btn{width:68px;height:68px;border:2px dashed var(--border);border-radius:8px;background:var(--input-bg);color:var(--amber-light);font-size:1.35rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;position:relative;overflow:hidden;}
+.gallery-add-btn:hover{border-color:var(--amber);background:rgba(194,98,42,.1);}
+.gallery-add-btn input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.gallery-thumb-wrap{position:relative;width:68px;height:68px;}
+.gallery-thumb{width:68px;height:68px;object-fit:cover;border-radius:8px;border:2px solid var(--border);cursor:pointer;transition:all .2s;display:block;}
+.gallery-thumb:hover{border-color:var(--amber-glow);transform:scale(1.04);}
+.gallery-thumb-del{position:absolute;top:-5px;right:-5px;background:#c04040;color:#fff;width:16px;height:16px;border-radius:50%;font-size:.58rem;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;opacity:0;transition:opacity .2s;z-index:2;}
+.gallery-thumb-wrap:hover .gallery-thumb-del{opacity:1;}
+.gallery-insert-btn{position:absolute;inset:0;background:rgba(194,98,42,.75);color:#fff;font-size:.58rem;letter-spacing:.5px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;border-radius:8px;font-weight:700;}
+.gallery-thumb-wrap:hover .gallery-insert-btn{opacity:1;}
+
+/* Toolbar */
+.toolbar{background:var(--surface2);border:1px solid var(--border);border-radius:10px 10px 0 0;padding:7px 11px;display:flex;flex-wrap:wrap;gap:3px;align-items:center;position:sticky;top:64px;z-index:50;}
+.tb-group{display:flex;gap:2px;padding-right:7px;border-right:1px solid var(--border);margin-right:2px;align-items:center;}
+.tb-group:last-child{border-right:none;}
+.tb-btn{background:transparent;border:1px solid transparent;color:var(--text);width:31px;height:31px;border-radius:6px;cursor:pointer;font-size:.8rem;font-family:'Lato',sans-serif;display:flex;align-items:center;justify-content:center;transition:all .15s;font-weight:700;}
+.tb-btn:hover{background:rgba(194,98,42,.18);border-color:var(--border);}
+.tb-select{background:var(--input-bg);border:1px solid var(--border);color:var(--text);padding:3px 7px;border-radius:6px;font-size:.76rem;cursor:pointer;font-family:'Lato',sans-serif;outline:none;height:31px;}
+.tb-select:focus{border-color:var(--amber);}
+.tb-color{width:31px;height:31px;border-radius:6px;border:1px solid var(--border);cursor:pointer;padding:2px;background:transparent;}
+
+/* Word counter */
+.word-counter-bar{display:flex;gap:18px;align-items:center;background:var(--surface);border:1px solid var(--border);border-top:none;padding:5px 15px;font-size:.73rem;color:var(--muted);flex-wrap:wrap;}
+.word-counter-bar span b{color:var(--amber-light);}
+
+/* Content area */
+#content-area{min-height:420px;background:var(--input-bg);border:1px solid var(--border);border-top:none;border-radius:0 0 10px 10px;padding:22px;color:var(--text);font-size:1.04rem;line-height:1.9;outline:none;transition:border .2s;}
+#content-area:focus{border-color:var(--amber);}
+#content-area:empty::before{content:attr(data-placeholder);color:rgba(150,120,90,.32);pointer-events:none;}
+#content-area img{max-width:100%;border-radius:8px;margin:12px 0;box-shadow:0 4px 18px rgba(0,0,0,.28);}
+#content-area table{border-collapse:collapse;width:100%;margin:13px 0;}
+#content-area td,#content-area th{border:1px solid var(--border2);padding:8px 11px;text-align:left;font-size:.9rem;}
+#content-area th{background:rgba(194,98,42,.14);color:var(--amber-glow);font-weight:700;}
+#content-area blockquote{border-left:4px solid var(--amber);padding:11px 18px;background:rgba(194,98,42,.06);border-radius:0 8px 8px 0;margin:15px 0;font-style:italic;color:var(--amber-light);}
+#content-area .yt-embed{width:100%;max-width:600px;aspect-ratio:16/9;border-radius:10px;border:none;margin:13px 0;display:block;}
+.save-bar{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:16px;padding-top:13px;border-top:1px solid var(--border);flex-wrap:wrap;}
+
+/* READ VIEW */
+#read-view{padding:84px 24px 80px;max-width:810px;margin:0 auto;}
+.read-top-actions{display:flex;gap:8px;align-items:center;margin-bottom:18px;flex-wrap:wrap;}
+.read-category{font-size:.73rem;color:var(--amber);letter-spacing:2.5px;text-transform:uppercase;font-weight:700;margin-bottom:11px;}
+#read-title{font-family:'Playfair Display',serif;font-size:clamp(1.9rem,5vw,3.1rem);font-weight:900;color:var(--text);line-height:1.13;margin-bottom:14px;}
+.read-meta{display:flex;gap:16px;color:var(--muted);font-size:.83rem;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:26px;align-items:center;}
+.read-tag-chip{font-size:.68rem;padding:2px 9px;border-radius:99px;background:rgba(194,98,42,.11);border:1px solid var(--border2);color:var(--amber-light);font-weight:700;}
+#read-cover{width:100%;max-height:400px;object-fit:cover;border-radius:13px;margin-bottom:26px;box-shadow:0 10px 44px rgba(0,0,0,.32);display:none;}
+.toc-box{background:var(--toc-bg);border:1px solid var(--border2);border-radius:12px;padding:18px 22px;margin-bottom:28px;border-left:4px solid var(--amber);}
+.toc-title{font-family:'Oswald',sans-serif;font-size:.83rem;letter-spacing:2px;text-transform:uppercase;color:var(--amber-glow);margin-bottom:12px;font-weight:600;}
+.toc-list{list-style:none;display:flex;flex-direction:column;gap:5px;}
+.toc-list li a{color:var(--muted);font-size:.88rem;text-decoration:none;transition:color .2s;display:flex;align-items:center;gap:6px;}
+.toc-list li a:hover{color:var(--amber-glow);}
+.toc-list li a::before{content:'▸';font-size:.62rem;color:var(--amber);}
+.toc-list li.toc-h2{padding-left:15px;}
+.toc-list li.toc-h3{padding-left:28px;}
+#read-body{font-family:'Merriweather',serif;font-size:1.02rem;line-height:2;color:var(--text2);}
+#read-body img{max-width:100%;border-radius:10px;margin:17px 0;box-shadow:0 5px 26px rgba(0,0,0,.28);}
+#read-body h1,#read-body h2,#read-body h3{font-family:'Playfair Display',serif;color:var(--text);margin:26px 0 11px;}
+#read-body p{margin-bottom:15px;}
+#read-body blockquote{border-left:4px solid var(--amber);padding:11px 18px;background:rgba(194,98,42,.06);border-radius:0 8px 8px 0;margin:18px 0;font-style:italic;color:var(--amber-light);}
+#read-body table{border-collapse:collapse;width:100%;margin:14px 0;}
+#read-body td,#read-body th{border:1px solid var(--border2);padding:8px 13px;font-size:.91rem;}
+#read-body th{background:rgba(194,98,42,.14);color:var(--amber-glow);}
+#read-body .yt-embed{width:100%;max-width:600px;aspect-ratio:16/9;border-radius:10px;border:none;margin:14px 0;display:block;}
+.read-bottom-actions{margin-top:34px;display:flex;gap:10px;flex-wrap:wrap;}
+
+/* MODALS */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:2000;background:var(--overlay);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:24px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface2);border:1px solid var(--border2);border-radius:15px;padding:26px;max-width:500px;width:100%;animation:fadeUp .3s ease;box-shadow:0 22px 72px rgba(0,0,0,.48);}
+.modal h3{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--text);margin-bottom:16px;}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;}
+.modal input,.modal select{width:100%;background:var(--input-bg);border:1px solid var(--border);color:var(--text);padding:9px 13px;border-radius:8px;font-family:'Lato',sans-serif;font-size:.93rem;outline:none;margin-bottom:9px;}
+.modal input:focus,.modal select:focus{border-color:var(--amber);}
+.modal label{font-size:.75rem;color:var(--amber-light);letter-spacing:1px;text-transform:uppercase;font-weight:700;display:block;margin-bottom:5px;}
+
+/* FOCUS MODE */
+#focus-mode{display:none;position:fixed;inset:0;z-index:3000;background:var(--bg);flex-direction:column;}
+#focus-mode.open{display:flex;}
+.focus-bar{display:flex;align-items:center;justify-content:space-between;padding:13px 26px;border-bottom:1px solid var(--border);background:var(--navbar-bg);}
+.focus-title{font-family:'Playfair Display',serif;color:var(--amber-glow);font-size:1.05rem;}
+.focus-meta{font-size:.78rem;color:var(--muted);}
+.focus-close{background:transparent;border:1px solid var(--border);color:var(--amber-light);padding:5px 13px;border-radius:7px;cursor:pointer;font-family:'Lato',sans-serif;font-size:.8rem;}
+#focus-area{flex:1;max-width:720px;margin:0 auto;width:100%;padding:46px 26px;font-family:'Merriweather',serif;font-size:1.08rem;line-height:2.1;color:var(--text2);background:transparent;border:none;outline:none;resize:none;overflow-y:auto;}
+
+@media print{#navbar,#toast,.read-top-actions,.read-bottom-actions,.toc-box{display:none !important;}body{background:#fff;color:#000;}#read-title{color:#000;}#read-body{color:#111;}}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(17px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeUp .44s ease both;}
+
+/* TOAST */
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);background:linear-gradient(135deg,var(--amber),var(--amber-light));color:#fff;padding:10px 24px;border-radius:99px;font-family:'Lato',sans-serif;font-size:.86rem;font-weight:700;box-shadow:0 8px 26px rgba(194,98,42,.5);transition:transform .35s cubic-bezier(.34,1.56,.64,1);z-index:9999;pointer-events:none;white-space:nowrap;}
+#toast.show{transform:translateX(-50%) translateY(0);}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:rgba(194,98,42,.35);border-radius:3px;}::-webkit-scrollbar-thumb:hover{background:var(--amber);}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-logo" onclick="showView('home')">INK<span>forge</span></div>
+  <div class="nav-actions">
+    <button class="nav-btn ghost" onclick="showFavoritesView()">♥ Favorites</button>
+    <button class="nav-btn ghost" onclick="showView('articles')">📚 Articles</button>
+    <button class="nav-btn primary" onclick="showNewEditor()">✦ Write</button>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark">
+      <span class="theme-icon" id="theme-icon">☀️</span>
+    </button>
+  </div>
+</nav>
+<div id="toast"></div>
+
+<!-- TABLE MODAL -->
+<div class="modal-overlay" id="table-modal">
+  <div class="modal">
+    <h3>⊞ Insert Table</h3>
+    <label>Rows</label><input type="number" id="tbl-rows" value="3" min="1" max="20">
+    <label>Columns</label><input type="number" id="tbl-cols" value="3" min="1" max="10">
+    <div class="modal-actions">
+      <button class="nav-btn ghost" onclick="closeModal('table-modal')">Cancel</button>
+      <button class="nav-btn primary" onclick="doInsertTable()">Insert Table</button>
+    </div>
+  </div>
+</div>
+
+<!-- YOUTUBE MODAL -->
+<div class="modal-overlay" id="yt-modal">
+  <div class="modal">
+    <h3>▶ Embed YouTube Video</h3>
+    <label>YouTube URL or Video ID</label>
+    <input type="text" id="yt-url" placeholder="https://youtube.com/watch?v=... or 11-char ID">
+    <div class="modal-actions">
+      <button class="nav-btn ghost" onclick="closeModal('yt-modal')">Cancel</button>
+      <button class="nav-btn primary" onclick="doInsertYT()">Embed Video</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div class="modal-overlay" id="share-modal">
+  <div class="modal">
+    <h3>🔗 Share Article</h3>
+    <label>Shareable Article Link</label>
+    <input type="text" id="share-link" readonly onclick="this.select()" style="cursor:pointer;">
+    <p style="font-size:.8rem;color:var(--muted);margin-top:2px;">Click to select, then copy.</p>
+    <div class="modal-actions">
+      <button class="nav-btn ghost" onclick="closeModal('share-modal')">Close</button>
+      <button class="nav-btn primary" onclick="copyShareLink()">📋 Copy Link</button>
+    </div>
+  </div>
+</div>
+
+<!-- FULLSCREEN FOCUS MODE -->
+<div id="focus-mode">
+  <div class="focus-bar">
+    <div>
+      <div class="focus-title" id="focus-title">Focus Mode</div>
+      <div class="focus-meta" id="focus-meta">0 words</div>
+    </div>
+    <button class="focus-close" onclick="closeFocusMode()">✕ Exit Focus</button>
+  </div>
+  <textarea id="focus-area" placeholder="Write freely — no distractions, just your words…" oninput="syncFocusToEditor()"></textarea>
+</div>
+
+<!-- ══════════ HERO ══════════ -->
+<section id="hero-view" class="view active">
+  <div id="hero">
+    <div class="hero-tag">The Writer's Sanctuary</div>
+    <h1 class="hero-title">Where <em>Stories</em><br>Come Alive</h1>
+    <p class="hero-sub">INKforge is your creative canvas — write, illustrate, and publish unlimited articles with rich fonts, photos, tags, TOC, and more.</p>
+    <div class="hero-ctas">
+      <button class="cta-big amber" onclick="showNewEditor()">✦ Start Writing</button>
+      <button class="cta-big outline" onclick="showView('articles')">Browse Articles</button>
+    </div>
+    <div class="stats-bar">
+      <div class="stat"><div class="stat-num" id="stat-articles">0</div><div class="stat-label">Articles</div></div>
+      <div class="stat"><div class="stat-num" id="stat-favs">0</div><div class="stat-label">Favorites</div></div>
+      <div class="stat"><div class="stat-num">11</div><div class="stat-label">New Features</div></div>
+      <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Possibilities</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ ARTICLES ══════════ -->
+<section id="articles-view" class="view">
+  <div class="section-header">
+    <h2 class="section-title" id="list-heading">Your <span>Articles</span> <span class="count-badge" id="article-count">0</span></h2>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <div class="view-toggle-row">
+        <button class="view-mode-btn active" id="grid-btn" onclick="setViewMode('grid')" title="Grid">⊞</button>
+        <button class="view-mode-btn" id="list-btn" onclick="setViewMode('list')" title="List">☰</button>
+      </div>
+      <button class="nav-btn primary" onclick="showNewEditor()">✦ New Article</button>
+    </div>
+  </div>
+  <div class="search-bar">
+    <span style="color:var(--amber)">🔍</span>
+    <input type="text" id="search-input" placeholder="Search by title, category, tag…" oninput="renderArticles()">
+  </div>
+  <div class="filter-bar">
+    <select id="sort-select" onchange="renderArticles()">
+      <option value="newest">Newest First</option>
+      <option value="oldest">Oldest First</option>
+      <option value="alpha">A → Z</option>
+      <option value="readtime">By Read Time</option>
+    </select>
+    <select id="status-filter" onchange="renderArticles()">
+      <option value="all">All Status</option>
+      <option value="published">Published</option>
+      <option value="draft">Drafts</option>
+    </select>
+  </div>
+  <div class="pill-row" id="filter-pills"><button class="pill active" data-cat="all" onclick="filterCat(this)">All</button></div>
+  <div class="articles-grid" id="articles-grid"></div>
+</section>
+
+<!-- ══════════ EDITOR ══════════ -->
+<section id="editor-view" class="view">
+  <div class="editor-wrap">
+    <div class="editor-header">
+      <button class="back-btn" onclick="confirmBack()">← Back</button>
+      <h2 class="editor-title-text" id="editor-heading">New Article</h2>
+      <div class="editor-actions">
+        <button class="nav-btn ghost" onclick="openFocusMode()">⛶ Focus</button>
+        <button class="nav-btn ghost" onclick="saveDraft()">💾 Draft</button>
+        <button class="nav-btn primary" onclick="publishArticle()">🚀 Publish</button>
+      </div>
+    </div>
+
+    <!-- Cover Image -->
+    <div class="field-group">
+      <label class="field-label">🖼 Cover Image</label>
+      <div class="cover-upload-zone" id="cover-zone">
+        <input type="file" accept="image/*" onchange="setCoverImage(event)">
+        <div class="cover-placeholder" id="cover-placeholder">
+          <span class="cover-icon">🖼</span>
+          <span>Click to upload cover image</span>
+        </div>
+        <img id="cover-preview" src="" alt="">
+        <button class="cover-remove-btn" id="cover-remove-btn" onclick="removeCover(event)">✕</button>
+      </div>
+    </div>
+
+    <div class="meta-row">
+      <div class="field-group">
+        <label class="field-label">Category</label>
+        <input class="field-input" id="art-category" placeholder="e.g. Technology, Travel…">
+      </div>
+      <div class="field-group">
+        <label class="field-label">Author</label>
+        <input class="field-input" id="art-author" placeholder="Your name">
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Article Title</label>
+      <input class="field-input title-input" id="art-title" placeholder="Enter your article title…">
+    </div>
+
+    <!-- Tags -->
+    <div class="field-group">
+      <label class="field-label">🏷 Tags <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted);">(Enter or comma to add)</span></label>
+      <div class="tags-input-wrap" id="tags-wrap" onclick="document.getElementById('tag-input').focus()">
+        <input type="text" id="tag-input" placeholder="Add a tag…" onkeydown="handleTagInput(event)">
+      </div>
+    </div>
+
+    <!-- Gallery -->
+    <div class="gallery-section">
+      <label class="gallery-label">📷 Photo Gallery — hover & click Insert to place at cursor</label>
+      <div class="gallery-strip" id="gallery-strip">
+        <label class="gallery-add-btn">+<input type="file" accept="image/*" multiple onchange="addPhotos(event)"></label>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="tb-group">
+        <select class="tb-select" id="fontSelect" onchange="applyFont(this.value)">
+          <option value="'Lato',sans-serif">Lato</option>
+          <option value="'Playfair Display',serif">Playfair</option>
+          <option value="'Merriweather',serif">Merriweather</option>
+          <option value="'Oswald',sans-serif">Oswald</option>
+          <option value="'Dancing Script',cursive">Dancing Script</option>
+          <option value="'Raleway',sans-serif">Raleway</option>
+          <option value="'Crimson Text',serif">Crimson Text</option>
+          <option value="'Montserrat',sans-serif">Montserrat</option>
+          <option value="Georgia,serif">Georgia</option>
+        </select>
+      </div>
+      <div class="tb-group">
+        <select class="tb-select" onchange="execCmd('fontSize',this.value)">
+          <option value="2">Small</option><option value="3" selected>Normal</option>
+          <option value="4">Large</option><option value="5">XL</option>
+          <option value="6">XXL</option><option value="7">Huge</option>
+        </select>
+      </div>
+      <div class="tb-group">
+        <button class="tb-btn" onclick="execCmd('bold')" title="Bold"><b>B</b></button>
+        <button class="tb-btn" onclick="execCmd('italic')" title="Italic"><i>I</i></button>
+        <button class="tb-btn" onclick="execCmd('underline')" title="Underline"><u>U</u></button>
+        <button class="tb-btn" onclick="execCmd('strikeThrough')" title="Strike"><s>S</s></button>
+      </div>
+      <div class="tb-group">
+        <select class="tb-select" onchange="insertHeading(this.value);this.value=''">
+          <option value="">Format</option>
+          <option value="h1">H1</option><option value="h2">H2</option>
+          <option value="h3">H3</option><option value="p">Normal</option>
+        </select>
+      </div>
+      <div class="tb-group">
+        <button class="tb-btn" onclick="execCmd('justifyLeft')" title="Left">⬅</button>
+        <button class="tb-btn" onclick="execCmd('justifyCenter')" title="Center">⬌</button>
+        <button class="tb-btn" onclick="execCmd('justifyRight')" title="Right">➡</button>
+        <button class="tb-btn" onclick="execCmd('justifyFull')" title="Justify">⬛</button>
+      </div>
+      <div class="tb-group">
+        <button class="tb-btn" onclick="execCmd('insertUnorderedList')" title="Bullets">• ≡</button>
+        <button class="tb-btn" onclick="execCmd('insertOrderedList')" title="Numbered">1.≡</button>
+      </div>
+      <div class="tb-group">
+        <label title="Text Color" style="cursor:pointer;display:flex;align-items:center;gap:2px;font-size:.76rem;color:var(--text)">A<input type="color" class="tb-color" value="#fdf6ee" onchange="execCmd('foreColor',this.value)"></label>
+        <label title="Highlight" style="cursor:pointer;display:flex;align-items:center;gap:2px;font-size:.76rem;color:var(--text)">H<input type="color" class="tb-color" value="#c2622a" onchange="execCmd('hiliteColor',this.value)"></label>
+      </div>
+      <div class="tb-group">
+        <button class="tb-btn" onclick="insertBlockquote()" title="Blockquote">" "</button>
+        <button class="tb-btn" onclick="execCmd('insertHorizontalRule')" title="Divider">─</button>
+      </div>
+      <div class="tb-group">
+        <button class="tb-btn" onclick="openModal('table-modal')" title="Insert Table">⊞</button>
+        <button class="tb-btn" onclick="openModal('yt-modal')" title="Embed YouTube">▶</button>
+      </div>
+      <div class="tb-group">
+        <button class="tb-btn" onclick="execCmd('undo')" title="Undo">↩</button>
+        <button class="tb-btn" onclick="execCmd('redo')" title="Redo">↪</button>
+      </div>
+    </div>
+
+    <!-- Word Counter -->
+    <div class="word-counter-bar">
+      <span>Words: <b id="wc-words">0</b></span>
+      <span>Characters: <b id="wc-chars">0</b></span>
+      <span>Read Time: <b id="wc-read">~0 min</b></span>
+      <span>Paragraphs: <b id="wc-para">0</b></span>
+    </div>
+
+    <div id="content-area" contenteditable="true"
+      data-placeholder="Begin your story here… The world is waiting for your words."
+      oninput="updateWordCount();updateFocusMeta();">
+    </div>
+
+    <div class="save-bar">
+      <span style="font-size:.76rem;color:var(--muted);" id="autosave-label"></span>
+      <div style="display:flex;gap:8px;">
+        <button class="nav-btn ghost" onclick="openFocusMode()">⛶ Focus Mode</button>
+        <button class="nav-btn ghost" onclick="saveDraft()">💾 Save Draft</button>
+        <button class="nav-btn primary" onclick="publishArticle()">🚀 Publish</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ READ ══════════ -->
+<section id="read-view" class="view">
+  <div class="read-top-actions">
+    <button class="back-btn" onclick="showView('articles')">← Articles</button>
+    <button class="nav-btn ghost" id="read-fav-btn" onclick="toggleFavFromRead()">♥ Favorite</button>
+    <button class="nav-btn ghost" onclick="printArticle()">🖨 Print / PDF</button>
+    <button class="nav-btn ghost" onclick="shareArticle()">🔗 Share</button>
+    <button class="nav-btn primary" id="read-edit-btn">✏️ Edit</button>
+  </div>
+  <img id="read-cover" src="" alt="cover">
+  <div class="read-category" id="read-category"></div>
+  <h1 id="read-title"></h1>
+  <div class="read-meta" id="read-meta"></div>
+  <div class="toc-box" id="toc-box" style="display:none;">
+    <div class="toc-title">📖 Table of Contents</div>
+    <ul class="toc-list" id="toc-list"></ul>
+  </div>
+  <div id="read-body"></div>
+  <div class="read-bottom-actions">
+    <button class="nav-btn ghost" id="read-fav-btn2" onclick="toggleFavFromRead()">♥ Favorite</button>
+    <button class="nav-btn ghost" onclick="printArticle()">🖨 Print / PDF</button>
+    <button class="nav-btn ghost" onclick="shareArticle()">🔗 Share</button>
+    <button class="nav-btn primary" id="read-edit-btn2">✏️ Edit Article</button>
+  </div>
+</section>
+
+<script>
+// ─── STATE ───────────────────────────────────────
+let articles  = JSON.parse(localStorage.getItem('inkforge_articles') || '[]');
+let gallery   = JSON.parse(localStorage.getItem('inkforge_gallery')  || '[]');
+let favorites = JSON.parse(localStorage.getItem('inkforge_favs')     || '[]');
+let currentTags = [], editingId = null, savedRange = null;
+let activeFilter = 'all', viewMode = 'grid', currentReadId = null;
+let coverDataURL = null, showFavsOnly = false;
+
+// ─── THEME ───────────────────────────────────────
+function toggleTheme() {
+  const html = document.documentElement;
+  const dark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', dark ? 'light' : 'dark');
+  document.getElementById('theme-icon').textContent = dark ? '🌙' : '☀️';
+  localStorage.setItem('inkforge_theme', dark ? 'light' : 'dark');
+}
+(function(){
+  const t = localStorage.getItem('inkforge_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('theme-icon').textContent = t === 'dark' ? '☀️' : '🌙';
+})();
+
+// ─── VIEWS ───────────────────────────────────────
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const m = {home:'hero-view',articles:'articles-view',editor:'editor-view',read:'read-view'};
+  document.getElementById(m[name]||name).classList.add('active');
+  window.scrollTo(0,0);
+  if (name==='articles'){renderArticles();buildCategoryPills();}
+  if (name==='home') updateHeroStats();
+  if (name!=='articles') showFavsOnly = false;
+}
+function showFavoritesView() {
+  showFavsOnly = true;
+  document.getElementById('list-heading').innerHTML = '♥ <span>Favorites</span> <span class="count-badge" id="article-count">0</span>';
+  showView('articles');
+}
+
+// ─── EDITOR OPEN ─────────────────────────────────
+function showNewEditor() {
+  editingId=null; currentTags=[]; coverDataURL=null;
+  document.getElementById('editor-heading').textContent='New Article';
+  ['art-title','art-category','art-author'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('content-area').innerHTML='';
+  resetCoverUI();
+  document.getElementById('autosave-label').textContent='';
+  renderTagChips(); renderGalleryStrip(); updateWordCount();
+  showView('editor');
+}
+function showEditEditor(id) {
+  const a = articles.find(x=>x.id===id); if(!a) return;
+  editingId=id; currentTags=a.tags?[...a.tags]:[]; coverDataURL=a.cover||null;
+  document.getElementById('editor-heading').textContent='Edit Article';
+  document.getElementById('art-title').value=a.title;
+  document.getElementById('art-category').value=a.category||'';
+  document.getElementById('art-author').value=a.author||'';
+  document.getElementById('content-area').innerHTML=a.content||'';
+  if(a.cover){
+    document.getElementById('cover-preview').src=a.cover;
+    document.getElementById('cover-preview').style.display='block';
+    document.getElementById('cover-placeholder').style.display='none';
+    document.getElementById('cover-remove-btn').style.display='flex';
+  } else resetCoverUI();
+  renderTagChips(); renderGalleryStrip(); updateWordCount();
+  document.getElementById('autosave-label').textContent='';
+  showView('editor');
+}
+function resetCoverUI(){
+  document.getElementById('cover-preview').style.display='none';
+  document.getElementById('cover-placeholder').style.display='flex';
+  document.getElementById('cover-remove-btn').style.display='none';
+}
+function confirmBack(){ if(confirm('Leave editor? Unsaved changes will be lost.')) showView('articles'); }
+
+// ─── COVER IMAGE ────────────────────────────────
+function setCoverImage(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    coverDataURL=ev.target.result;
+    document.getElementById('cover-preview').src=coverDataURL;
+    document.getElementById('cover-preview').style.display='block';
+    document.getElementById('cover-placeholder').style.display='none';
+    document.getElementById('cover-remove-btn').style.display='flex';
+  };
+  r.readAsDataURL(f); e.target.value='';
+}
+function removeCover(e){ e.stopPropagation(); e.preventDefault(); coverDataURL=null; resetCoverUI(); }
+
+// ─── TAGS ────────────────────────────────────────
+function handleTagInput(e){
+  if(e.key==='Enter'||e.key===','){
+    e.preventDefault();
+    const v=e.target.value.trim().replace(/,/g,'');
+    if(v&&!currentTags.includes(v)){currentTags.push(v);renderTagChips();}
+    e.target.value='';
+  } else if(e.key==='Backspace'&&!e.target.value&&currentTags.length){
+    currentTags.pop(); renderTagChips();
+  }
+}
+function removeTag(i){ currentTags.splice(i,1); renderTagChips(); }
+function renderTagChips(){
+  const wrap=document.getElementById('tags-wrap');
+  const inp=document.getElementById('tag-input');
+  wrap.innerHTML='';
+  currentTags.forEach((t,i)=>{
+    const c=document.createElement('span'); c.className='tag-item';
+    c.innerHTML=`${escHtml(t)}<button onclick="removeTag(${i})" type="button">✕</button>`;
+    wrap.appendChild(c);
+  });
+  wrap.appendChild(inp);
+}
+
+// ─── CRUD ────────────────────────────────────────
+function saveArticles(){ localStorage.setItem('inkforge_articles',JSON.stringify(articles)); }
+function getArticleData(status){
+  return {
+    id:editingId||Date.now().toString(),
+    title:document.getElementById('art-title').value.trim()||'Untitled Article',
+    category:document.getElementById('art-category').value.trim()||'Uncategorized',
+    author:document.getElementById('art-author').value.trim()||'Anonymous',
+    content:document.getElementById('content-area').innerHTML,
+    tags:[...currentTags], cover:coverDataURL, status,
+    date:new Date().toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}),
+    updated:Date.now()
+  };
+}
+function upsertArticle(art){
+  if(editingId){ const i=articles.findIndex(a=>a.id===editingId); if(i>-1){articles[i]=art;return;} }
+  articles.unshift(art);
+}
+function publishArticle(){
+  const art=getArticleData('published'); upsertArticle(art); saveArticles();
+  toast('✦ Article Published!'); setTimeout(()=>showView('articles'),800);
+}
+function saveDraft(){
+  const art=getArticleData('draft'); upsertArticle(art); editingId=art.id; saveArticles();
+  document.getElementById('autosave-label').textContent='✓ Draft saved '+new Date().toLocaleTimeString();
+  toast('💾 Draft Saved');
+}
+function deleteArticle(id){
+  if(!confirm('Delete this article permanently?')) return;
+  articles=articles.filter(a=>a.id!==id);
+  favorites=favorites.filter(f=>f!==id);
+  localStorage.setItem('inkforge_favs',JSON.stringify(favorites));
+  saveArticles(); renderArticles(); buildCategoryPills(); toast('🗑 Deleted');
+}
+
+// Auto-save every 60s
+setInterval(()=>{
+  if(document.getElementById('editor-view').classList.contains('active')){
+    const art=getArticleData('draft'); upsertArticle(art); editingId=art.id; saveArticles();
+    document.getElementById('autosave-label').textContent='✓ Auto-saved '+new Date().toLocaleTimeString();
+  }
+},60000);
+
+// ─── RENDER ARTICLES ─────────────────────────────
+function renderArticles(){
+  const grid=document.getElementById('articles-grid');
+  const q=(document.getElementById('search-input').value||'').toLowerCase();
+  const sortBy=document.getElementById('sort-select').value;
+  const statusF=document.getElementById('status-filter').value;
+  let filtered=[...articles];
+  if(showFavsOnly) filtered=filtered.filter(a=>favorites.includes(a.id));
+  if(activeFilter!=='all') filtered=filtered.filter(a=>(a.category||'').toLowerCase()===activeFilter);
+  if(statusF!=='all') filtered=filtered.filter(a=>a.status===statusF);
+  if(q) filtered=filtered.filter(a=>a.title.toLowerCase().includes(q)||(a.category||'').toLowerCase().includes(q)||(a.tags||[]).some(t=>t.toLowerCase().includes(q)));
+  if(sortBy==='oldest') filtered.sort((a,b)=>a.updated-b.updated);
+  else if(sortBy==='alpha') filtered.sort((a,b)=>a.title.localeCompare(b.title));
+  else if(sortBy==='readtime') filtered.sort((a,b)=>calcReadTime(b.content)-calcReadTime(a.content));
+  else filtered.sort((a,b)=>b.updated-a.updated);
+  const cnt=document.getElementById('article-count'); if(cnt) cnt.textContent=filtered.length;
+  if(!filtered.length){
+    grid.innerHTML=`<div class="empty-state"><div class="empty-icon">${showFavsOnly?'♥':'📝'}</div><div class="empty-title">${showFavsOnly?'No favorites yet':'No articles yet'}</div><div class="empty-sub">${showFavsOnly?'Heart any article to save it here.':'Start writing your first article.'}</div>${!showFavsOnly?`<button class="cta-big amber" onclick="showNewEditor()" style="margin:auto">✦ Write First Article</button>`:''}</div>`;
+    return;
+  }
+  grid.className='articles-grid'+(viewMode==='list'?' list-view':'');
+  grid.innerHTML=filtered.map((a,i)=>{
+    const cover=a.cover||getFirstImage(a.content);
+    const excerpt=getTextExcerpt(a.content);
+    const rt=calcReadTime(a.content);
+    const isFav=favorites.includes(a.id);
+    const tagsHtml=(a.tags||[]).map(t=>`<span class="tag-chip">${escHtml(t)}</span>`).join('');
+    return `<div class="article-card fade-in" style="animation-delay:${i*.05}s" onclick="readArticle('${a.id}')">
+      ${cover?`<img class="card-thumb" src="${cover}" alt="">`:`<div class="card-thumb-placeholder">✦</div>`}
+      <div class="card-body">
+        <div class="card-top">
+          <div class="card-category">${escHtml(a.category||'Uncategorized')}</div>
+          <button class="fav-btn${isFav?' active':''}" onclick="event.stopPropagation();toggleFav('${a.id}',this)" title="Favorite">${isFav?'♥':'♡'}</button>
+        </div>
+        <div class="card-title">${escHtml(a.title)}</div>
+        <div class="card-excerpt">${excerpt||'<em>No content yet…</em>'}</div>
+        ${tagsHtml?`<div class="card-tags">${tagsHtml}</div>`:''}
+        <div class="card-footer">
+          <div class="card-meta-left">
+            <span>📅 ${a.date}</span>
+            <span class="read-time">⏱ ${rt} min read</span>
+            ${a.status==='draft'?'<span style="color:#c08040;">[Draft]</span>':''}
+          </div>
+          <div class="card-actions" onclick="event.stopPropagation()">
+            <button class="icon-btn" onclick="showEditEditor('${a.id}')" title="Edit">✏️</button>
+            <button class="icon-btn del" onclick="deleteArticle('${a.id}')" title="Delete">🗑</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function setViewMode(m){
+  viewMode=m;
+  document.getElementById('grid-btn').classList.toggle('active',m==='grid');
+  document.getElementById('list-btn').classList.toggle('active',m==='list');
+  renderArticles();
+}
+function buildCategoryPills(){
+  const cats=[...new Set(articles.map(a=>a.category||'Uncategorized'))];
+  const row=document.getElementById('filter-pills');
+  row.innerHTML=`<button class="pill${activeFilter==='all'?' active':''}" data-cat="all" onclick="filterCat(this)">All</button>`+
+    cats.map(c=>`<button class="pill${activeFilter===c.toLowerCase()?' active':''}" data-cat="${c.toLowerCase()}" onclick="filterCat(this)">${escHtml(c)}</button>`).join('');
+}
+function filterCat(btn){
+  activeFilter=btn.dataset.cat;
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active'); renderArticles();
+}
+
+// ─── FAVORITES ───────────────────────────────────
+function toggleFav(id,btn){
+  const i=favorites.indexOf(id);
+  if(i>-1) favorites.splice(i,1); else favorites.push(id);
+  localStorage.setItem('inkforge_favs',JSON.stringify(favorites));
+  const isFav=favorites.includes(id);
+  if(btn){btn.classList.toggle('active',isFav);btn.textContent=isFav?'♥':'♡';}
+  updateFavReadBtn(); updateHeroStats();
+  toast(isFav?'♥ Added to favorites':'♡ Removed from favorites');
+}
+function toggleFavFromRead(){ if(currentReadId) toggleFav(currentReadId,null); updateFavReadBtn(); }
+function updateFavReadBtn(){
+  const isFav=favorites.includes(currentReadId);
+  ['read-fav-btn','read-fav-btn2'].forEach(id=>{
+    const b=document.getElementById(id);
+    if(b){b.textContent=isFav?'♥ Favorited':'♥ Favorite';b.style.color=isFav?'#f04040':'';}
+  });
+}
+
+// ─── READ ────────────────────────────────────────
+function readArticle(id){
+  const a=articles.find(x=>x.id===id); if(!a) return;
+  currentReadId=id;
+  document.getElementById('read-category').textContent=a.category||'Uncategorized';
+  document.getElementById('read-title').textContent=a.title;
+  const rt=calcReadTime(a.content);
+  const tagsHtml=(a.tags||[]).map(t=>`<span class="read-tag-chip">${escHtml(t)}</span>`).join(' ');
+  document.getElementById('read-meta').innerHTML=`
+    <span>✍️ ${escHtml(a.author||'Anonymous')}</span>
+    <span>📅 ${a.date}</span>
+    <span>⏱ ${rt} min read</span>
+    ${a.status==='draft'?'<span style="color:#c08040;">📝 Draft</span>':'<span style="color:var(--amber-light)">✦ Published</span>'}
+    ${tagsHtml}`;
+  const img=document.getElementById('read-cover');
+  if(a.cover){img.src=a.cover;img.style.display='block';}else img.style.display='none';
+  document.getElementById('read-body').innerHTML=a.content||'<em>No content.</em>';
+  buildTOC();
+  ['read-edit-btn','read-edit-btn2'].forEach(bid=>{
+    const b=document.getElementById(bid); if(b) b.onclick=()=>showEditEditor(id);
+  });
+  updateFavReadBtn(); showView('read');
+}
+
+// ─── TABLE OF CONTENTS ───────────────────────────
+function buildTOC(){
+  const body=document.getElementById('read-body');
+  const headings=body.querySelectorAll('h1,h2,h3');
+  const box=document.getElementById('toc-box');
+  const list=document.getElementById('toc-list');
+  if(headings.length<2){box.style.display='none';return;}
+  list.innerHTML='';
+  headings.forEach((h,i)=>{
+    h.id='heading-'+i;
+    const li=document.createElement('li'); li.className='toc-'+h.tagName.toLowerCase();
+    li.innerHTML=`<a href="#heading-${i}" onclick="smoothScrollTo('heading-${i}');return false;">${escHtml(h.textContent)}</a>`;
+    list.appendChild(li);
+  });
+  box.style.display='block';
+}
+function smoothScrollTo(id){
+  const el=document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ─── PRINT / PDF ─────────────────────────────────
+function printArticle(){ window.print(); }
+
+// ─── SHARE ───────────────────────────────────────
+function shareArticle(){
+  if(!currentReadId) return;
+  const a=articles.find(x=>x.id===currentReadId); if(!a) return;
+  const link=`${location.origin}${location.pathname}#article/${currentReadId}/${encodeURIComponent(a.title)}`;
+  document.getElementById('share-link').value=link;
+  openModal('share-modal');
+}
+function copyShareLink(){
+  const inp=document.getElementById('share-link'); inp.select(); document.execCommand('copy');
+  toast('📋 Link Copied!'); closeModal('share-modal');
+}
+
+// ─── WORD COUNT ──────────────────────────────────
+function calcReadTime(html){
+  const d=document.createElement('div'); d.innerHTML=html||'';
+  const w=d.textContent.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1,Math.ceil(w/200));
+}
+function updateWordCount(){
+  const area=document.getElementById('content-area');
+  const text=area.innerText||area.textContent||'';
+  const words=text.trim().split(/\s+/).filter(Boolean).length;
+  const chars=text.replace(/\s/g,'').length;
+  const rt=Math.max(1,Math.ceil(words/200));
+  const paras=(area.querySelectorAll('p')||[]).length||text.split(/\n\n+/).filter(Boolean).length;
+  document.getElementById('wc-words').textContent=words;
+  document.getElementById('wc-chars').textContent=chars;
+  document.getElementById('wc-read').textContent='~'+rt+' min';
+  document.getElementById('wc-para').textContent=paras;
+}
+
+// ─── FOCUS MODE ──────────────────────────────────
+function openFocusMode(){
+  const content=document.getElementById('content-area').innerText||'';
+  document.getElementById('focus-area').value=content;
+  document.getElementById('focus-title').textContent=document.getElementById('art-title').value||'Untitled';
+  updateFocusMeta();
+  document.getElementById('focus-mode').classList.add('open');
+  document.getElementById('focus-area').focus();
+}
+function closeFocusMode(){ document.getElementById('focus-mode').classList.remove('open'); }
+function syncFocusToEditor(){
+  const text=document.getElementById('focus-area').value;
+  const html=text.split('\n').map(l=>l.trim()?`<p>${escHtml(l)}</p>`:'').join('');
+  document.getElementById('content-area').innerHTML=html;
+  updateWordCount(); updateFocusMeta();
+}
+function updateFocusMeta(){
+  const area=document.getElementById('content-area');
+  const text=area.innerText||area.textContent||'';
+  const w=text.trim().split(/\s+/).filter(Boolean).length;
+  document.getElementById('focus-meta').textContent=w+' words · ~'+Math.max(1,Math.ceil(w/200))+' min read';
+}
+
+// ─── TOOLBAR ─────────────────────────────────────
+function execCmd(cmd,val){
+  document.getElementById('content-area').focus();
+  document.execCommand(cmd,false,val||null);
+  updateWordCount();
+}
+function applyFont(font){ document.getElementById('content-area').style.fontFamily=font; }
+function insertHeading(tag){ if(!tag)return; document.getElementById('content-area').focus(); document.execCommand('formatBlock',false,tag); }
+function insertBlockquote(){ document.getElementById('content-area').focus(); document.execCommand('formatBlock',false,'blockquote'); }
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+// ─── TABLE ───────────────────────────────────────
+function doInsertTable(){
+  const rows=parseInt(document.getElementById('tbl-rows').value)||3;
+  const cols=parseInt(document.getElementById('tbl-cols').value)||3;
+  let html='<table>';
+  html+='<tr>'+Array(cols).fill(0).map((_,c)=>`<th>Header ${c+1}</th>`).join('')+'</tr>';
+  for(let r=1;r<rows;r++) html+='<tr>'+Array(cols).fill(0).map(()=>'<td>Cell</td>').join('')+'</tr>';
+  html+='</table><p></p>';
+  document.getElementById('content-area').focus();
+  document.execCommand('insertHTML',false,html);
+  closeModal('table-modal'); toast('⊞ Table inserted!');
+}
+
+// ─── YOUTUBE ─────────────────────────────────────
+function doInsertYT(){
+  let url=document.getElementById('yt-url').value.trim(); let vid='';
+  const m1=url.match(/[?&]v=([^&]+)/);
+  const m2=url.match(/youtu\.be\/([^?]+)/);
+  const m3=url.match(/embed\/([^?]+)/);
+  if(m1) vid=m1[1]; else if(m2) vid=m2[1]; else if(m3) vid=m3[1];
+  else if(/^[a-zA-Z0-9_-]{11}$/.test(url)) vid=url;
+  if(!vid){toast('❌ Invalid YouTube URL');return;}
+  const html=`<iframe class="yt-embed" src="https://www.youtube.com/embed/${vid}" allowfullscreen></iframe><p></p>`;
+  document.getElementById('content-area').focus();
+  if(savedRange){const sel=window.getSelection();sel.removeAllRanges();sel.addRange(savedRange);}
+  document.execCommand('insertHTML',false,html);
+  closeModal('yt-modal'); document.getElementById('yt-url').value=''; toast('▶ Video embedded!');
+}
+
+// ─── GALLERY ─────────────────────────────────────
+function addPhotos(e){
+  Array.from(e.target.files).forEach(f=>{
+    const r=new FileReader();
+    r.onload=ev=>{gallery.push(ev.target.result);localStorage.setItem('inkforge_gallery',JSON.stringify(gallery));renderGalleryStrip();};
+    r.readAsDataURL(f);
+  }); e.target.value='';
+}
+function renderGalleryStrip(){
+  const strip=document.getElementById('gallery-strip');
+  strip.innerHTML=`<label class="gallery-add-btn">+<input type="file" accept="image/*" multiple onchange="addPhotos(event)"></label>`;
+  gallery.forEach((src,i)=>{
+    const w=document.createElement('div'); w.className='gallery-thumb-wrap';
+    w.innerHTML=`<img class="gallery-thumb" src="${src}" alt=""><button class="gallery-thumb-del" onclick="deleteGalleryPhoto(${i})">✕</button><div class="gallery-insert-btn" onclick="insertPhotoIntoArticle(${i})">Insert</div>`;
+    strip.appendChild(w);
+  });
+}
+function deleteGalleryPhoto(i){ gallery.splice(i,1); localStorage.setItem('inkforge_gallery',JSON.stringify(gallery)); renderGalleryStrip(); toast('🗑 Photo removed'); }
+function insertPhotoIntoArticle(i){
+  const src=gallery[i]; const area=document.getElementById('content-area'); area.focus();
+  if(savedRange){const sel=window.getSelection();sel.removeAllRanges();sel.addRange(savedRange);}
+  document.execCommand('insertHTML',false,`<img src="${src}" style="max-width:100%;border-radius:8px;margin:12px 0;" alt="photo">`);
+  updateWordCount(); toast('📷 Photo inserted!');
+}
+document.addEventListener('selectionchange',()=>{
+  if(document.activeElement&&document.activeElement.id==='content-area'){
+    const sel=window.getSelection(); if(sel&&sel.rangeCount) savedRange=sel.getRangeAt(0).cloneRange();
+  }
+});
+
+// ─── HELPERS ─────────────────────────────────────
+function getFirstImage(html){ const m=html&&html.match(/<img[^>]+src="([^"]+)"/); return m?m[1]:null; }
+function getTextExcerpt(html){ const d=document.createElement('div'); d.innerHTML=html||''; return d.textContent.trim().slice(0,140); }
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function updateHeroStats(){ document.getElementById('stat-articles').textContent=articles.length; document.getElementById('stat-favs').textContent=favorites.length; }
+
+// ─── TOAST ───────────────────────────────────────
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+// ─── INIT ────────────────────────────────────────
+updateHeroStats();
+renderGalleryStrip();
+</script>
+</body>
+</html>
